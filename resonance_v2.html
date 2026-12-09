@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang='ru'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Harmonics V2</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#070709;color:#e8e6df;font:16px/1.5 system-ui,sans-serif}nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px;border-bottom:1px solid #e5c15855}nav a{color:#e5c158;text-decoration:none;padding:8px 12px;font:13px monospace;border:1px solid transparent}nav a.active{border-color:#e5c158}main{max-width:720px;margin:0 auto;padding:24px 16px}h1{color:#e5c158;font-weight:600}button{background:#e5c158;color:#070709;border:0;padding:12px 18px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}label{display:block;margin:14px 0 4px}input[type=range]{width:100%}</style></head><body>
+<nav><a href='index.html'>Ядро</a><a href='resonance_v2.html' class='active'>Harmonics V2</a><a href='binaural_alpha.html'>Binaural Alpha</a><a href='observatory.html'>Обсерватория</a><a href='chronicles.html'>Хроники</a><a href='portal_omega.html'>Мост CapCut</a></nav>
+<main><h1>Harmonics V2</h1><p>Основной тон и обертоны. Нажмите «Играть», затем меняйте ползунки.</p>
+<label>Основная частота: <b id='fv'>110</b> Гц</label><input id='freq' type='range' min='40' max='440' value='110'>
+<label>Число обертонов: <b id='nv'>6</b></label><input id='cnt' type='range' min='1' max='12' value='6'>
+<label>Громкость: <b id='vv'>20</b>%</label><input id='vol' type='range' min='0' max='60' value='20'>
+<button id='play'>Играть</button><button id='stop'>Стоп</button>
+<canvas id='cv' width='680' height='160' style='width:100%;margin-top:16px;background:#101015'></canvas></main>
+<script>
+var ctx,master,oscs=[],an,data;
+var $=function(i){return document.getElementById(i)};
+function build(){
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();an=ctx.createAnalyser();an.fftSize=1024;data=new Uint8Array(an.fftSize);master.connect(an);an.connect(ctx.destination);draw();}
+  clear();
+  var f=+$('freq').value,n=+$('cnt').value;
+  for(var i=1;i<=n;i++){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f*i;g.gain.value=1/(i*1.5);o.connect(g);g.connect(master);o.start();oscs.push(o);}
+  master.gain.value=+$('vol').value/100;
+}
+function clear(){oscs.forEach(function(o){try{o.stop()}catch(e){}});oscs=[];}
+$('play').onclick=function(){build();if(ctx.state==='suspended')ctx.resume();};
+$('stop').onclick=clear;
+['freq','cnt','vol'].forEach(function(id){$(id).oninput=function(){
+  $('fv').textContent=$('freq').value;$('nv').textContent=$('cnt').value;$('vv').textContent=$('vol').value;
+  if(oscs.length)build();
+};});
+function draw(){
+  requestAnimationFrame(draw);
+  var c=$('cv'),g=c.getContext('2d');an.getByteTimeDomainData(data);
+  g.clearRect(0,0,c.width,c.height);g.strokeStyle='#e5c158';g.beginPath();
+  for(var i=0;i<data.length;i++){var x=i/data.length*c.width,y=data[i]/255*c.height;i?g.lineTo(x,y):g.moveTo(x,y);}
+  g.stroke();
+}
+</script></body></html>

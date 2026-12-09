@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang='ru'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Binaural Alpha</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#070709;color:#e8e6df;font:16px/1.5 system-ui,sans-serif}nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px;border-bottom:1px solid #e5c15855}nav a{color:#e5c158;text-decoration:none;padding:8px 12px;font:13px monospace;border:1px solid transparent}nav a.active{border-color:#e5c158}main{max-width:720px;margin:0 auto;padding:24px 16px}h1{color:#e5c158;font-weight:600}button{background:#e5c158;color:#070709;border:0;padding:12px 18px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}label{display:block;margin:14px 0 4px}input[type=range]{width:100%}</style></head><body>
+<nav><a href='index.html'>Ядро</a><a href='resonance_v2.html'>Harmonics V2</a><a href='binaural_alpha.html' class='active'>Binaural Alpha</a><a href='observatory.html'>Обсерватория</a><a href='chronicles.html'>Хроники</a><a href='portal_omega.html'>Мост CapCut</a></nav>
+<main><h1>Binaural Alpha</h1><p>Разные частоты в левом и правом ухе. Нужны наушники. Альфа-диапазон: 8–12 Гц.</p>
+<label>Несущая частота: <b id='cv'>200</b> Гц</label><input id='carrier' type='range' min='100' max='400' value='200'>
+<label>Биение: <b id='bv'>10</b> Гц</label><input id='beat' type='range' min='1' max='40' value='10'>
+<label>Громкость: <b id='vv'>15</b>%</label><input id='vol' type='range' min='0' max='50' value='15'>
+<button id='play'>Играть</button><button id='stop'>Стоп</button>
+<p id='info'></p></main>
+<script>
+var ctx,L,R,gain;
+var $=function(i){return document.getElementById(i)};
+function freqs(){var c=+$('carrier').value,b=+$('beat').value;return [c-b/2,c+b/2];}
+function mk(f,pan){var o=ctx.createOscillator(),p=ctx.createStereoPanner();o.frequency.value=f;p.pan.value=pan;o.connect(p);p.connect(gain);o.start();return o;}
+function start(){
+  stop();
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  gain=ctx.createGain();gain.gain.value=+$('vol').value/100;gain.connect(ctx.destination);
+  var f=freqs();L=mk(f[0],-1);R=mk(f[1],1);
+  if(ctx.state==='suspended')ctx.resume();
+  show();
+}
+function stop(){[L,R].forEach(function(o){if(o){try{o.stop()}catch(e){}}});L=R=null;}
+function show(){var f=freqs();$('info').textContent='Левое ухо: '+f[0].toFixed(1)+' Гц, правое: '+f[1].toFixed(1)+' Гц';}
+$('play').onclick=start;$('stop').onclick=stop;
+['carrier','beat','vol'].forEach(function(id){$(id).oninput=function(){
+  $('cv').textContent=$('carrier').value;$('bv').textContent=$('beat').value;$('vv').textContent=$('vol').value;
+  if(L){var f=freqs();L.frequency.value=f[0];R.frequency.value=f[1];gain.gain.value=+$('vol').value/100;}
+  show();
+};});
+show();
+</script></body></html>

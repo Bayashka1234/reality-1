@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang='ru'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Хроники</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#070709;color:#e8e6df;font:16px/1.5 system-ui,sans-serif}nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px;border-bottom:1px solid #e5c15855}nav a{color:#e5c158;text-decoration:none;padding:8px 12px;font:13px monospace;border:1px solid transparent}nav a.active{border-color:#e5c158}main{max-width:720px;margin:0 auto;padding:24px 16px}h1{color:#e5c158;font-weight:600}button{background:#e5c158;color:#070709;border:0;padding:12px 18px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}textarea{width:100%;min-height:90px;background:#101015;color:#e8e6df;border:1px solid #e5c15855;padding:10px;font:inherit}.e{border-left:3px solid #e5c158;background:#101015;padding:10px 14px;margin:12px 0;white-space:pre-wrap}.e small{display:block;color:#e5c158;font-family:monospace}.e button{padding:4px 10px;font-size:12px;background:#333;color:#e8e6df}</style></head><body>
+<nav><a href='index.html'>Ядро</a><a href='resonance_v2.html'>Harmonics V2</a><a href='binaural_alpha.html'>Binaural Alpha</a><a href='observatory.html'>Обсерватория</a><a href='chronicles.html' class='active'>Хроники</a><a href='portal_omega.html'>Мост CapCut</a></nav>
+<main><h1>Хроники</h1><p>Записи сохраняются в браузере этого устройства.</p>
+<textarea id='t' placeholder='Новая запись...'></textarea><br>
+<button id='add'>Добавить</button><button id='exp'>Скачать JSON</button>
+<div id='list'></div></main>
+<script>
+var K='dtm_chronicles',$=function(i){return document.getElementById(i)};
+function load(){try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return []}}
+function save(a){localStorage.setItem(K,JSON.stringify(a));}
+function render(){
+  var a=load(),l=$('list');l.textContent='';
+  a.slice().reverse().forEach(function(it,ri){
+    var idx=a.length-1-ri,d=document.createElement('div'),s=document.createElement('small'),p=document.createElement('div'),b=document.createElement('button');
+    d.className='e';s.textContent=it.date;p.textContent=it.text;b.textContent='Удалить';
+    b.onclick=function(){var x=load();x.splice(idx,1);save(x);render();};
+    d.appendChild(s);d.appendChild(p);d.appendChild(b);l.appendChild(d);
+  });
+}
+$('add').onclick=function(){
+  var v=$('t').value.trim();if(!v)return;
+  var a=load();a.push({date:new Date().toLocaleString('ru-RU'),text:v});save(a);$('t').value='';render();
+};
+$('exp').onclick=function(){
+  var u=URL.createObjectURL(new Blob([JSON.stringify(load(),null,2)],{type:'application/json'})),a=document.createElement('a');
+  a.href=u;a.download='chronicles.json';a.click();URL.revokeObjectURL(u);
+};
+render();
+</script></body></html>

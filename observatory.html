@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang='ru'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Обсерватория</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#070709;color:#e8e6df;font:16px/1.5 system-ui,sans-serif}nav{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:4px;padding:10px;border-bottom:1px solid #e5c15855;background:#070709cc}nav a{color:#e5c158;text-decoration:none;padding:8px 12px;font:13px monospace;border:1px solid transparent}nav a.active{border-color:#e5c158}#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}.box{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:24px 16px;text-shadow:0 0 6px #000}h1{color:#e5c158;font-weight:600}</style></head><body>
+<canvas id='sky'></canvas>
+<nav><a href='index.html'>Ядро</a><a href='resonance_v2.html'>Harmonics V2</a><a href='binaural_alpha.html'>Binaural Alpha</a><a href='observatory.html' class='active'>Обсерватория</a><a href='chronicles.html'>Хроники</a><a href='portal_omega.html'>Мост CapCut</a></nav>
+<div class='box'><h1>Обсерватория</h1><p>Движение мыши или пальца меняет направление полёта. Звёзд: <b id='n'>0</b>.</p></div>
+<script>
+var c=document.getElementById('sky'),g=c.getContext('2d'),stars=[],W,H,tx=0,ty=0,cx=0,cy=0;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;}
+size();addEventListener('resize',size);
+for(var i=0;i<400;i++)stars.push({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()});
+document.getElementById('n').textContent=stars.length;
+function move(x,y){tx=(x/W-.5)*2;ty=(y/H-.5)*2;}
+addEventListener('mousemove',function(e){move(e.clientX,e.clientY)});
+addEventListener('touchmove',function(e){move(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+function tick(){
+  requestAnimationFrame(tick);
+  cx+=(tx-cx)*.05;cy+=(ty-cy)*.05;
+  g.fillStyle='rgba(7,7,9,.35)';g.fillRect(0,0,W,H);
+  stars.forEach(function(s){
+    s.z-=.004;if(s.z<=.01){s.x=Math.random()*2-1;s.y=Math.random()*2-1;s.z=1;}
+    var k=1/s.z,x=W/2+(s.x-cx*.3)*k*W*.25,y=H/2+(s.y-cy*.3)*k*H*.25,r=Math.max(.3,(1-s.z)*2.2);
+    g.fillStyle=s.z<.3?'#e5c158':'#ffffff';g.beginPath();g.arc(x,y,r,0,6.283);g.fill();
+  });
+}
+tick();
+</script></body></html>
